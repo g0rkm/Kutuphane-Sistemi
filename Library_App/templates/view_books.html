@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Kitapları Görüntüle{% endblock %}
+
+{% block content %}
+  <div class="card p-3 mb-3">
+    <h3 class="mb-3">Filtrele</h3>
+    <form method="get" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Yerellik</label>
+        <select name="is_local" class="form-select">
+          <option value="">Tümü</option>
+          <option value="Yerli" {% if is_local == 'Yerli' %}selected{% endif %}>Yerli</option>
+          <option value="Yabancı" {% if is_local == 'Yabancı' %}selected{% endif %}>Yabancı</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Kategori</label>
+        <select name="category" class="form-select">
+          <option value="">Tümü</option>
+          {% for key,label in view.model.CategoryChoices.choices %}
+            <option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Arama</label>
+        <input name="q" class="form-control" placeholder="ID, başlık veya yazar" value="{{ q }}" />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Uygula</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card p-3">
+    <h3 class="mb-3">Kitaplar</h3>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Başlık</th>
+            <th>Yazar</th>
+            <th>Yerli mi?</th>
+            <th>Kategori</th>
+            {% if user.is_authenticated %}
+              {% if user.is_staff or user.is_superuser %}
+                <th>İşlemler</th>
+              {% endif %}
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in page_obj.object_list %}
+          <tr>
+            <td>{{ b.book_id }}</td>
+            <td>{{ b.title }}</td>
+            <td>{{ b.author }}</td>
+            <td>
+              {% if b.is_local == "Yerli" %}
+                <span class="badge text-bg-success">Evet</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Hayır</span>
+              {% endif %}
+            </td>
+            <td>{{ b.get_category_display }}</td>
+
+            {% if user.is_authenticated %}
+              {% if user.is_staff or user.is_superuser %}
+              <td>
+                <form method="post" action="{% url 'book_delete' b.book_id %}" onsubmit="return confirm('Bu kitabı silmek istediğinize emin misiniz?');" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                </form>
+              </td>
+              {% endif %}
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="{% if user.is_authenticated %}{% if user.is_staff or user.is_superuser %}6{% else %}5{% endif %}{% else %}5{% endif %}">Kayıt bulunamadı</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&is_local={{ is_local }}&category={{ category }}&q={{ q }}" class="btn btn-outline-secondary">Önceki</a>
+        {% endif %}
+      </div>
+      <div>Sayfa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
+      <div>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&is_local={{ is_local }}&category={{ category }}&q={{ q }}" class="btn btn-outline-secondary">Sonraki</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

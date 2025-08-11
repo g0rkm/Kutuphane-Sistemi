@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Hoş Geldiniz{% endblock %}
+{% block content %}
+{% csrf_token %}
+  <section class="py-5 text-center">
+    <div class="container">
+      <h1 class="display-5 fw-bold mb-3">Kütüphane Sistemi</h1>
+      <p class="lead text-muted mb-4">Kitapları keşfetmek için ziyaretçi olarak devam edebilir veya yönetici girişi yapabilirsiniz.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a class="btn btn-primary btn-lg" href="{% url 'view_books' %}" onclick="setSession()">Ziyaretçi olarak devam et</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Giriş Yap</a>
+      </div>
+    </div>
+  </section>
+  <script>
+    function setSession() {
+      console.log("setSession çalıştı");
+      
+      // CSRF token'ı al
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      
+      fetch('{% url "set_welcome_seen" %}', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+          }
+      })
+      .then(response => response.json())
+      .then(data => console.log('Session set edildi:', data))
+      .catch(error => console.error('Hata:', error));
+  }
+    </script>
+{% endblock %}
+
+

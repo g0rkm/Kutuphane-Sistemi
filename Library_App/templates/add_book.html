@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Yeni Kitap Ekle{% endblock %}
+{% block content %}
+  <div class="card p-4">
+    <h3 class="mb-3">Kitap Ekle</h3>
+    {% load widget_tweaks %}
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <div class="col-md-6">
+        <label class="form-label">Kitap ID</label>
+        {{ form.book_id|add_class:"form-control" }}
+        <div class="form-text">Benzersiz bir ID girin (ör. BK001)</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Yerellik</label>
+        {{ form.is_local|add_class:"form-select" }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Başlık</label>
+        {{ form.title|add_class:"form-control" }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Yazar</label>
+        {{ form.author|add_class:"form-control" }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Kategori</label>
+        {{ form.category|add_class:"form-select" }}
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+      </div>
+    </form>
+    {% if form.errors %}
+      <div class="alert alert-danger mt-3" role="alert">
+        {{ form.errors }}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+

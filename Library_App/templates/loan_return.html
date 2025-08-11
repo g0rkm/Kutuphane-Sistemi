@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Ödünç / İade{% endblock %}
+{% block content %}
+  <div class="card p-3 mb-3">
+    <h3 class="mb-3">Kitap Ara</h3>
+    <form method="get" class="row g-2">
+      <div class="col-md-8">
+        {{ book_search_form.q|add_class:"form-control" }}
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Ara</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card p-3 mb-3">
+    <h3 class="mb-3">Sonuçlar</h3>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>ID</th><th>Başlık</th><th>Yazar</th><th>Durum</th><th>İşlem</th></tr></thead>
+        <tbody>
+        {% for b in books %}
+          <tr>
+            <td>{{ b.book_id }}</td>
+            <td>{{ b.title }}</td>
+            <td>{{ b.author }}</td>
+            <td>{% if b.is_on_loan %}<span class="badge text-bg-secondary">Ödünçte</span>{% else %}<span class="badge text-bg-success">Müsait</span>{% endif %}</td>
+            <td>
+              {% if not b.is_on_loan %}
+                <details>
+                  <summary>Ödünç Ver</summary>
+                  <form method="post" action="{% url 'action_loan' %}" class="mt-2 row g-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="book_id" value="{{ b.book_id }}" />
+                    <div class="col-12">
+                      <label class="form-check">
+                        <input 
+                          class="form-check-input" 
+                          type="checkbox" 
+                          name="use_existing" 
+                          value="1" 
+                          checked
+                          onchange="this.closest('form').querySelectorAll('.new-member').forEach(e => e.style.display = this.checked ? 'none' : ''); this.closest('form').querySelectorAll('.exist-member').forEach(e => e.style.display = this.checked ? '' : 'none');"
+                        > 
+                        <span class="form-check-label">Mevcut Üye</span>
+                      </label>
+                    </div>
+
+                    <div class="exist-member col-12" style="display: block;">
+                      <input class="form-control" name="existing_member_id" placeholder="Üye ID" />
+                    </div>
+
+                    <div class="new-member col-12 row g-2" style="display: none;">
+                      <div class="col-md-4"><input class="form-control" name="new_member_id" placeholder="Yeni Üye ID" /></div>
+                      <div class="col-md-4"><input class="form-control" name="first_name" placeholder="Ad" /></div>
+                      <div class="col-md-4"><input class="form-control" name="last_name" placeholder="Soyad" /></div>
+                    </div>
+
+                    <div class="col-12">
+                      <button type="submit" class="btn btn-success">Ödünç Ver</button>
+                    </div>
+                  </form>
+                </details>
+              {% else %}
+                <em>Ödünçte</em>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Kayıt bulunamadı</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card p-3">
+    <h3 class="mb-3">Aktif Ödünçler</h3>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Kitap</th><th>Üye</th><th>Gün</th><th>İşlem</th></tr></thead>
+        <tbody>
+        {% for l in active_loans %}
+          <tr>
+            <td>{{ l.book.title }} ({{ l.book.book_id }})</td>
+            <td>{{ l.member.first_name }} {{ l.member.last_name }} — {{ l.member.member_id }}</td>
+            <td>{{ l.days_since_loan }}</td>
+            <td>
+              <form method="post" action="{% url 'action_return' %}">
+                {% csrf_token %}
+                <input type="hidden" name="loan_id" value="{{ l.id }}" />
+                <button type="submit" class="btn btn-outline-secondary">İade Al</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Aktif ödünç yok</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Sayfa yüklendiğinde checkbox eventini tetikleyerek görünümü doğru ayarla
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll('input[name="use_existing"]').forEach(checkbox => {
+        checkbox.dispatchEvent(new Event('change'));
+      });
+    });
+  </script>
+
+{% endblock %}

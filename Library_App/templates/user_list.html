@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Üye Listesi{% endblock %}
+{% block content %}
+  <div class="card p-3">
+    <h3 class="mb-3 text-center">Üyeler</h3>
+
+    <!-- Yeni Üye Ekle Butonu -->
+    <div class="text-center mb-3">
+      <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#newMemberForm" aria-expanded="false" aria-controls="newMemberForm">
+        Yeni Üye Ekle
+      </button>
+    </div>
+
+    <!-- Açılır/Kapanır Form -->
+    <div class="collapse" id="newMemberForm">
+      <form method="post" class="mb-4 mx-auto w-75">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-md-4">
+            <input class="form-control" name="new_member_id" placeholder="Yeni Üye ID" required />
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="first_name" placeholder="Ad" required />
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="last_name" placeholder="Soyad" required />
+          </div>
+        </div>
+        <div class="text-center mt-3">
+          <button type="submit" class="btn btn-success">Kaydet</button>
+        </div>
+      </form>
+      
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Üye ID</th><th>Ad</th><th>Soyad</th><th>Kayıt</th><th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+          <tr>
+            <td>{{ m.member_id }}</td>
+            <td>{{ m.first_name }}</td>
+            <td>{{ m.last_name }}</td>
+            <td>{{ m.created_at|date:"d.m.Y H:i" }}</td>
+            <td>
+              <form action="{% url 'user_delete' m.pk %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Üyeyi silmek istediğinize emin misiniz?');">Sil</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Üye yok</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

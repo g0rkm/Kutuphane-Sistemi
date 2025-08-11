@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card p-4">
+        <h3 class="mb-3">Yönetici Girişi</h3>
+        <form method="post" class="row g-3">
+          {% csrf_token %}
+          <div class="col-12">
+            <label class="form-label">Kullanıcı adı</label>
+            <input name="username" class="form-control" placeholder="Kullanıcı adınızı girin" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Parola</label>
+            <input name="password" type="password" class="form-control" placeholder="Parolanızı girin" />
+          </div>
+          <div class="col-12 d-grid">
+            <button type="submit" class="btn btn-primary">Giriş</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+
